@@ -2,6 +2,7 @@
   "use strict";
 
   const byId = (id) => document.getElementById(id);
+  const assetDirectory = new URL("assets/", document.currentScript.src);
   const rows = Array.from(document.querySelectorAll(".track"));
   const tracks = rows.map(({ dataset }) => ({
     title: dataset.title,
@@ -284,7 +285,7 @@
     if (!("mediaSession" in navigator) || !window.MediaMetadata) return;
     navigator.mediaSession.metadata = new MediaMetadata({
       title: playingTitle(), artist: "Straylight", album: "CANVAS 05",
-      artwork: [{ src: new URL("assets/canvas-05.webp", document.baseURI).href, sizes: "1100x1100", type: "image/webp" }],
+      artwork: [{ src: new URL("canvas-05.webp", assetDirectory).href, sizes: "1100x1100", type: "image/webp" }],
     });
     const actions = {
       play: () => { if (!playing) togglePlay(); },
@@ -443,7 +444,8 @@
   });
   byId("art-toggle").addEventListener("click", () => {
     backVisible = !backVisible;
-    if (backVisible && !byId("back-art").src) byId("back-art").src = "assets/reverse.webp";
+    const backArt = byId("back-art");
+    if (backVisible && !backArt.src) backArt.src = new URL("reverse.webp", assetDirectory).href;
     byId("sleeve").classList.toggle("is-back", backVisible);
     document.querySelector(".sleeve .front").setAttribute("aria-hidden", String(backVisible));
     document.querySelector(".sleeve .back").setAttribute("aria-hidden", String(!backVisible));
