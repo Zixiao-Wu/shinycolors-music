@@ -61,18 +61,18 @@
         <div class="track-head" aria-hidden="true"><span>#</span><span>曲名</span><i class="icon i-clock" aria-hidden="true"></i></div>
         <ol class="tracks">
           <li><button type="button" class="track" data-title="Imitation Ghost" data-duration="206.08" data-youtube="T0nLvO4UsVU" data-apple-id="1734552093"
-            data-src="audio/01-imitation-ghost.m4a"
-            data-off-vocal="audio/05-imitation-ghost-off-vocal.m4a">
+            data-src="audio/01-imitation-ghost.m4a" data-flac="audio/01-imitation-ghost.flac"
+            data-off-vocal="audio/05-imitation-ghost-off-vocal.m4a" data-off-flac="audio/05-imitation-ghost-off-vocal.flac">
             <span class="track-index"><span>01</span><i class="level-meter" aria-hidden="true"><b></b><b></b><b></b></i></span><span class="track-name">Imitation Ghost</span><span class="track-time">3:26</span>
           </button></li>
           <li><button type="button" class="track selected" data-title="BURN BURN" data-duration="203.893" data-youtube="EgJIM50Bapc" data-apple-id="1734552094" aria-current="true"
-            data-src="audio/02-burn-burn.m4a"
-            data-off-vocal="audio/06-burn-burn-off-vocal.m4a">
+            data-src="audio/02-burn-burn.m4a" data-flac="audio/02-burn-burn.flac"
+            data-off-vocal="audio/06-burn-burn-off-vocal.m4a" data-off-flac="audio/06-burn-burn-off-vocal.flac">
             <span class="track-index"><span>02</span><i class="level-meter" aria-hidden="true"><b></b><b></b><b></b></i></span><span class="track-name">BURN BURN</span><span class="track-time">3:23</span>
           </button></li>
           <li><button type="button" class="track" data-title="Start up Stand up" data-duration="268.827" data-youtube="_1qc7wiRPvw" data-apple-id="1734552095"
-            data-src="audio/03-start-up-stand-up.m4a"
-            data-off-vocal="audio/07-start-up-stand-up-off-vocal.m4a">
+            data-src="audio/03-start-up-stand-up.m4a" data-flac="audio/03-start-up-stand-up.flac"
+            data-off-vocal="audio/07-start-up-stand-up-off-vocal.m4a" data-off-flac="audio/07-start-up-stand-up-off-vocal.flac">
             <span class="track-index"><span>03</span><i class="level-meter" aria-hidden="true"><b></b><b></b><b></b></i></span><span class="track-name">Start up Stand up</span><span class="track-time">4:28</span>
           </button></li>
         </ol>
@@ -108,12 +108,14 @@
     <div class="mix-row" role="group" aria-label="原唱">
       <strong>原唱</strong>
       <button type="button" data-mix="vocal" data-format="aac" aria-label="播放原唱 AAC" aria-pressed="true">AAC</button>
+      <button type="button" data-mix="vocal" data-format="flac" aria-label="播放原唱 FLAC" aria-pressed="false">FLAC</button>
     </div>
     <div class="mix-row" role="group" aria-label="伴奏">
       <strong>Off Vocal <small>伴奏</small></strong>
       <button type="button" data-mix="instrumental" data-format="aac" aria-label="播放伴奏 AAC" aria-pressed="false">AAC</button>
+      <button type="button" data-mix="instrumental" data-format="flac" aria-label="播放伴奏 FLAC" aria-pressed="false">FLAC</button>
     </div>
-    <p class="format-note">AAC 256 kbps</p>
+    <p class="format-note">AAC 256 kbps · FLAC 24-bit / 96 kHz</p>
     <button class="source-row" type="button" id="use-official"><i class="icon i-play" aria-hidden="true"></i><span><strong>YouTube</strong><small>播放 Straylight 官方音源</small></span><i class="icon i-next-link" aria-hidden="true"></i></button>
     <a class="source-row" id="apple-link" href="https://music.apple.com/jp/album/1734552092?i=1734552094" target="_blank" rel="noopener"><i class="icon i-music" aria-hidden="true"></i><span><strong>Apple Music</strong><small>打开这首歌曲</small></span><i class="icon i-external" aria-hidden="true"></i></a>
     <button class="source-row" type="button" id="choose-file"><i class="icon i-folder" aria-hidden="true"></i><span><strong>选择本机音频</strong><small>只在这台设备上播放</small></span><i class="icon i-next-link" aria-hidden="true"></i></button>
