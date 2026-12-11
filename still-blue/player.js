@@ -119,7 +119,7 @@
     });
     byId("video-page").href = "https://www.youtube.com/watch?v=" + track.video;
     byId("apple-link").href = "https://music.apple.com/jp/album/1734552092?i=" + track.appleId;
-    document.title = playingTitle() + " · Straylight — Still blue";
+    document.title = playingTitle() + " · Straylight";
     clockAt(0, track.duration);
     transport(false);
   }
