@@ -166,6 +166,12 @@ dialog { width: min(90vw,380px); color: var(--text); border: 1px solid #54495f; 
 dialog::backdrop { background: #08070cb8; backdrop-filter: blur(4px); }
 .dialog-title { display: flex; align-items: center; justify-content: space-between; margin-bottom: 13px; }
 .dialog-title h2 { font-size: 22px; }.dialog-kicker { color: var(--accent); font-size: 10px; margin-bottom: 3px; }
+.mix-row { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 6px; padding-block: 3px; }
+.mix-row strong { font-size: 15px; }.mix-row small { color: var(--muted); font-size: 12px; font-weight: 450; }
+.mix-row button { min-width: 56px; min-height: 44px; border: 1px solid var(--hairline); border-radius: 10px; font-size: 13px; font-weight: 650; }
+.mix-row button:hover,.mix-row button[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
+.mix-row button[aria-pressed="true"] { background: #342b42; }
+.format-note { color: var(--muted); font-size: 12px; margin: 7px 0 15px; }
 .source-row { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; padding: 14px 3px; border-top: 1px solid var(--hairline); }
 .source-row:hover { color: var(--accent); }.source-row > .icon:first-child { width: 25px; font-size: 22px; color: var(--accent); }.source-row > .icon:last-child { margin-left: auto; color: var(--muted); }
 .source-row strong,.source-row small { display: block; }.source-row strong { font-size: 15px; }.source-row small { color: var(--muted); margin-top: 2px; font-size: 12px; }

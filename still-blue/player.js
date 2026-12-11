@@ -8,13 +8,19 @@
     duration: Number(dataset.duration),
     video: dataset.youtube,
     appleId: dataset.appleId,
-    src: dataset.src || "",
+    sources: {
+      vocal: { aac: dataset.src, flac: dataset.flac },
+      instrumental: { aac: dataset.offVocal, flac: dataset.offFlac },
+    },
   }));
   const audio = byId("audio");
   const seek = byId("seek");
   const dialog = byId("source-dialog");
+  const mixButtons = Array.from(dialog.querySelectorAll("[data-mix]"));
   const localFiles = new Map();
   let index = rows.findIndex((row) => row.hasAttribute("aria-current"));
+  let preferredSource = "vocal";
+  let albumFormat = "aac";
   let mode = "idle";
   let session = 0;
   let playing = false;
@@ -84,20 +90,35 @@
     }
   }
 
+  function currentSource() {
+    if (preferredSource === "local" && !localFiles.has(index)) return "vocal";
+    return preferredSource;
+  }
+
+  function playingTitle() {
+    return tracks[index].title + (currentSource() === "instrumental" ? " (Off Vocal)" : "");
+  }
+
   function selectTrack(nextIndex) {
     index = nextIndex;
     const track = tracks[index];
+    const source = currentSource();
     rows.forEach((row, i) => {
       row.classList.toggle("selected", i === index);
       if (i === index) row.setAttribute("aria-current", "true");
       else row.removeAttribute("aria-current");
       row.setAttribute("aria-label", "播放 " + tracks[i].title);
     });
-    byId("now-title").textContent = track.title;
+    byId("now-title").textContent = playingTitle();
     byId("source-song").textContent = track.title;
+    mixButtons.forEach((button) => {
+      const { mix, format } = button.dataset;
+      button.disabled = !track.sources[mix][format];
+      button.setAttribute("aria-pressed", String(source === mix && albumFormat === format));
+    });
     byId("video-page").href = "https://www.youtube.com/watch?v=" + track.video;
     byId("apple-link").href = "https://music.apple.com/jp/album/1734552092?i=" + track.appleId;
-    document.title = track.title + " · Straylight — Still blue";
+    document.title = playingTitle() + " · Straylight — Still blue";
     clockAt(0, track.duration);
     transport(false);
   }
@@ -262,7 +283,7 @@
   function mediaKeys() {
     if (!("mediaSession" in navigator) || !window.MediaMetadata) return;
     navigator.mediaSession.metadata = new MediaMetadata({
-      title: tracks[index].title, artist: "Straylight", album: "CANVAS 05",
+      title: playingTitle(), artist: "Straylight", album: "CANVAS 05",
       artwork: [{ src: new URL("assets/canvas-05.webp", document.baseURI).href, sizes: "1100x1100", type: "image/webp" }],
     });
     const actions = {
@@ -287,12 +308,13 @@
     });
   }
 
-  function startNative(id, src) {
+  function startNative(id, src, offset) {
     mode = "native";
     nativeEvents = new AbortController();
     const options = { signal: nativeEvents.signal };
     audio.addEventListener("loadedmetadata", () => {
       seek.disabled = !Number.isFinite(audio.duration);
+      if (offset > 0 && offset < audio.duration) audio.currentTime = offset;
       clockAt(audio.currentTime, audio.duration);
     }, options);
     audio.addEventListener("timeupdate", () => clockAt(audio.currentTime, audio.duration), options);
@@ -311,13 +333,14 @@
     tryNativePlay(id);
   }
 
-  function start(nextIndex, officialOnly = false) {
+  function start(nextIndex, offset = 0) {
     stopSession();
     selectTrack(nextIndex);
     wantPlay = true;
     transport(false, true);
-    const src = localFiles.get(index) || tracks[index].src;
-    if (src && !officialOnly) startNative(session, src);
+    const source = currentSource();
+    const src = source === "local" ? localFiles.get(index) : tracks[index].sources[source]?.[albumFormat];
+    if (src) startNative(session, src, offset);
     else startVideo(session);
   }
 
@@ -336,7 +359,7 @@
     else if (videoReady) {
       if (position >= duration - .15) player.seekTo(0, true);
       player.playVideo();
-    } else start(index, true);
+    } else start(index);
   }
 
   function freshShuffle() {
@@ -438,7 +461,23 @@
     const box = dialog.getBoundingClientRect();
     if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) dialog.close();
   });
-  byId("use-official").addEventListener("click", () => { dialog.close(); start(index, true); });
+  mixButtons.forEach((button) => button.addEventListener("click", () => {
+    const { mix, format } = button.dataset;
+    dialog.close();
+    if (mode === "native" && currentSource() === mix && albumFormat === format && !audio.error) {
+      if (!playing && !pending) togglePlay();
+      return;
+    }
+    const offset = mode === "native" && currentSource() !== "local" && !audio.ended ? audio.currentTime : 0;
+    preferredSource = mix;
+    albumFormat = format;
+    start(index, offset);
+  }));
+  byId("use-official").addEventListener("click", () => {
+    preferredSource = "youtube";
+    dialog.close();
+    start(index);
+  });
   byId("choose-file").addEventListener("click", () => {
     byId("audio-file").dataset.forTrack = String(index);
     byId("audio-file").value = "";
@@ -450,6 +489,7 @@
     const i = Number(event.target.dataset.forTrack);
     const old = localFiles.get(i);
     localFiles.set(i, URL.createObjectURL(file));
+    preferredSource = "local";
     dialog.close();
     start(i);
     if (old) URL.revokeObjectURL(old);
