@@ -6,18 +6,34 @@
   <meta name="theme-color" content="#151319">
   <meta name="description" content="收听 Straylight《“CANVAS” 05》的三首演唱曲及伴奏。">
   <title>CANVAS 05 · Straylight</title>
+  <meta property="og:type" content="music.album">
+  <meta property="og:title" content="CANVAS 05 · Straylight">
+  <meta property="og:description" content="收听 Straylight 的 Imitation Ghost、BURN BURN、Start up Stand up 及三首伴奏。">
+  <meta property="og:url" content="https://music.shinycolors.top/straylight/canvas05">
+  <meta property="og:image" content="https://music.shinycolors.top/still-blue/assets/canvas-05-share.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Straylight《CANVAS 05》几何拼贴封面与黑色三色环唱片">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="apple-touch-icon" sizes="180x180" href="https://music.shinycolors.top/still-blue/assets/apple-touch-icon.png">
   <link rel="canonical" href="https://music.shinycolors.top/straylight/canvas05">
   <link rel="icon" href="../still-blue/assets/disc.webp" type="image/webp">
   <link rel="preload" href="../still-blue/assets/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../still-blue/style.css?v=3">
-  <script src="../still-blue/player.js?v=3" defer></script>
+  <link rel="stylesheet" href="../still-blue/style.css?v=4">
+  <script src="../still-blue/player.js?v=4" defer></script>
 </head>
 <body>
-  <a class="skip" href="#tracks">跳到曲目</a>
+  <a class="skip" href="#tracks" data-ja="収録曲に移動">跳到曲目</a>
   <header class="topbar">
-    <nav class="wrap topbar-inner" aria-label="页面导航">
-      <a href="#album">专辑</a><a href="#tracks">曲目</a>
-      <a class="release-link" href="https://shinycolors.lantis.jp/releaseinfo/lacm-24365/" target="_blank" rel="noopener">官方发行页 <i class="icon i-external" aria-hidden="true"></i></a>
+    <nav class="wrap topbar-inner" aria-label="页面导航" data-ja-label="ページ内ナビゲーション">
+      <a href="#album" data-ja="アルバム">专辑</a>
+      <a href="#tracks" data-ja="収録曲">曲目</a>
+      <a class="release-link" href="https://shinycolors.lantis.jp/releaseinfo/lacm-24365/" target="_blank" rel="noopener"><span data-ja="公式ページ">官方发行页</span> <i class="icon i-external" aria-hidden="true"></i></a>
+      <div class="languages" role="group" aria-label="网页语言" data-ja-label="表示言語">
+        <button type="button" lang="zh-CN" aria-pressed="true">中文</button>
+        <button type="button" lang="ja" aria-pressed="false">日本語</button>
+      </div>
     </nav>
   </header>
 
@@ -28,13 +44,15 @@
           <div class="still-life" id="still-life">
             <div class="floor-light"></div>
             <div class="assemblage">
-              <div class="disc-position"><img class="disc" src="../still-blue/assets/disc.webp" width="720" height="720" alt=""></div>
-              <div class="sleeve-angle">
-                <div class="sleeve" id="sleeve">
-                  <div class="sleeve-face front"><img src="../still-blue/assets/canvas-05.webp" width="1100" height="1100" fetchpriority="high" alt="CANVAS 05 封面，三人剪影与荧光绿光带的 1200 点几何拼贴"></div>
-                  <div class="sleeve-face back" aria-hidden="true"><img id="back-art" width="1000" height="1000" alt="蓝色封底，三人和连贯的淡绿光带"></div>
-                </div>
-              </div>
+              <button id="disc-play" class="disc-position" type="button" aria-label="播放 BURN BURN">
+                <img class="disc" src="../still-blue/assets/disc.webp" width="720" height="720" draggable="false" alt="">
+              </button>
+              <button id="cover-toggle" class="sleeve-angle" type="button" aria-label="查看封底" aria-pressed="false">
+                <span class="sleeve" id="sleeve">
+                  <span class="sleeve-face front"><img src="../still-blue/assets/canvas-05.webp" width="1100" height="1100" fetchpriority="high" draggable="false" alt="CANVAS 05 封面，三人剪影与荧光绿光带的 1200 点几何拼贴" data-ja-alt="CANVAS 05 のジャケット。3人のシルエットと緑の光を描いた幾何学コラージュ"></span>
+                  <span class="sleeve-face back" aria-hidden="true"><img id="back-art" width="1000" height="1000" decoding="async" fetchpriority="low" draggable="false" alt="蓝色封底，三人和连贯的淡绿光带" data-ja-alt="青い裏ジャケット。3人の姿とつながった淡い緑の光"></span>
+                </span>
+              </button>
             </div>
           </div>
         </div>
@@ -42,7 +60,7 @@
           <div class="eyebrow"><span class="eyeline"></span>THE IDOLM@STER SHINY COLORS</div>
           <h1 id="album-title">CANVAS <em>05</em></h1>
           <div class="artist"><span class="artist-mark" aria-hidden="true"><i></i><i></i><i></i></span><strong>Straylight</strong><span lang="ja">ストレイライト</span></div>
-          <p class="album-meta">EP<span></span>2023<span></span>3 首歌曲<span></span>11 分钟</p>
+          <p class="album-meta">EP<i></i>2023<i></i><span data-ja="全3曲">3 首歌曲</span><i></i><span data-ja="11分">11 分钟</span></p>
           <div class="album-actions">
             <button id="hero-play" class="primary" type="button"><i class="icon i-play" aria-hidden="true"></i><span>播放</span></button>
             <button id="art-toggle" class="secondary" type="button" aria-pressed="false"><i class="icon i-flip" aria-hidden="true"></i><span>查看封底</span></button>
@@ -53,8 +71,8 @@
 
     <div class="wrap library-grid" id="library">
       <section class="tracks-section" id="tracks" aria-labelledby="tracks-title">
-        <div class="section-heading"><h2 id="tracks-title">曲目 <span lang="en">Tracklist</span></h2><span class="catalog">LACM–24365</span></div>
-        <div class="track-head" aria-hidden="true"><span>#</span><span>曲名</span><i class="icon i-clock" aria-hidden="true"></i></div>
+        <div class="section-heading"><h2 id="tracks-title"><span data-ja="収録曲">曲目</span> <span lang="en">Tracklist</span></h2><span class="catalog">LACM–24365</span></div>
+        <div class="track-head" aria-hidden="true"><span>#</span><span data-ja="タイトル">曲名</span><i class="icon i-clock" aria-hidden="true"></i></div>
         <ol class="tracks">
           <li><button type="button" class="track" data-title="Imitation Ghost" data-duration="206.08" data-youtube="T0nLvO4UsVU" data-apple-id="1734552093"
             data-src="../still-blue/audio/01-imitation-ghost.m4a" data-flac="../still-blue/audio/01-imitation-ghost.flac"
@@ -74,47 +92,47 @@
         </ol>
         <footer class="credits">℗ 2023 Lantis</footer>
       </section>
-      <aside id="video-pane" class="video-pane" aria-label="官方播放器" hidden>
-        <div class="video-heading"><strong>官方音源</strong><button id="close-video" class="icon-btn" type="button" title="关闭视频并暂停" aria-label="关闭视频并暂停"><i class="icon i-close" aria-hidden="true"></i></button></div>
+      <aside id="video-pane" class="video-pane" aria-label="官方播放器" data-ja-label="公式動画プレーヤー" hidden>
+        <div class="video-heading"><strong data-ja="公式音源">官方音源</strong><button id="close-video" class="icon-btn" type="button" title="关闭视频并暂停" aria-label="关闭视频并暂停" data-ja-label="動画を一時停止して閉じる"><i class="icon i-close" aria-hidden="true"></i></button></div>
         <div class="video-frame" id="video-frame"></div>
-        <div class="video-caption"><span id="video-note" role="status">正在连接官方音源…</span><a id="video-page" target="_blank" rel="noopener">YouTube <i class="icon i-external" aria-hidden="true"></i></a></div>
+        <div class="video-caption"><span id="video-note" role="status"></span><a id="video-page" target="_blank" rel="noopener">YouTube <i class="icon i-external" aria-hidden="true"></i></a></div>
       </aside>
     </div>
   </main>
 
-  <section class="dock" aria-label="播放器">
+  <section class="dock" aria-label="播放器" data-ja-label="プレーヤー">
     <div class="wrap dock-inner">
       <div class="now"><img src="../still-blue/assets/cover-thumb.webp" width="54" height="54" alt=""><div><strong id="now-title">BURN BURN</strong><span>Straylight</span></div></div>
-      <div class="transport" role="group" aria-label="播放控制">
-        <button class="icon-btn option" id="shuffle" type="button" aria-label="随机播放" title="随机播放" aria-pressed="false"><i class="icon i-shuffle" aria-hidden="true"></i></button>
-        <button class="icon-btn skip-track" id="previous" type="button" aria-label="上一首" title="上一首"><i class="icon i-previous" aria-hidden="true"></i></button>
+      <div class="transport" role="group" aria-label="播放控制" data-ja-label="再生コントロール">
+        <button class="icon-btn option" id="shuffle" type="button" aria-label="随机播放" data-ja-label="シャッフル再生" title="随机播放" aria-pressed="false"><i class="icon i-shuffle" aria-hidden="true"></i></button>
+        <button class="icon-btn skip-track" id="previous" type="button" aria-label="上一首" data-ja-label="前の曲" title="上一首"><i class="icon i-previous" aria-hidden="true"></i></button>
         <button class="play-round" id="play" type="button" aria-label="播放 BURN BURN" title="播放"><i class="icon i-play" aria-hidden="true"></i></button>
-        <button class="icon-btn skip-track" id="next" type="button" aria-label="下一首" title="下一首"><i class="icon i-next" aria-hidden="true"></i></button>
-        <button class="icon-btn option" id="repeat" type="button" aria-label="单曲循环" title="单曲循环" aria-pressed="false"><i class="icon i-repeat" aria-hidden="true"></i></button>
+        <button class="icon-btn skip-track" id="next" type="button" aria-label="下一首" data-ja-label="次の曲" title="下一首"><i class="icon i-next" aria-hidden="true"></i></button>
+        <button class="icon-btn option" id="repeat" type="button" aria-label="单曲循环" data-ja-label="1曲リピート" title="单曲循环" aria-pressed="false"><i class="icon i-repeat" aria-hidden="true"></i></button>
       </div>
-      <div class="timeline"><span id="elapsed">0:00</span><input id="seek" aria-label="播放进度" type="range" min="0" max="203.893" step="0.1" value="0" disabled><span id="duration">3:23</span></div>
+      <div class="timeline"><span id="elapsed">0:00</span><input id="seek" aria-label="播放进度" data-ja-label="再生位置" type="range" min="0" max="203.893" step="0.1" value="0" disabled><span id="duration">3:23</span></div>
       <div class="dock-tools">
         <div class="volume-group"><button class="icon-btn" id="mute" type="button" aria-label="静音" title="静音"><i class="icon i-volume" aria-hidden="true"></i></button><input id="volume" type="range" min="0" max="100" value="80" aria-label="音量" style="--fill:80%"></div>
-        <button class="source-btn" id="sources" type="button" aria-haspopup="dialog" aria-label="选择播放音源" title="选择播放音源"><i class="icon i-source" aria-hidden="true"></i><span>音源</span></button>
+        <button class="source-btn" id="sources" type="button" aria-haspopup="dialog" aria-label="选择播放音源" data-ja-label="音源を選択" title="选择播放音源"><i class="icon i-source" aria-hidden="true"></i><span>音源</span></button>
       </div>
     </div>
   </section>
   <dialog id="source-dialog" aria-labelledby="source-title">
-    <div class="dialog-title"><div><div class="dialog-kicker" id="source-song">BURN BURN</div><h2 id="source-title">播放音源</h2></div><button class="icon-btn" id="close-dialog" aria-label="关闭"><i class="icon i-close" aria-hidden="true"></i></button></div>
-    <div class="mix-row" role="group" aria-label="原唱">
-      <strong>原唱</strong>
-      <button type="button" data-mix="vocal" data-format="aac" aria-label="播放原唱 AAC" aria-pressed="true">AAC</button>
-      <button type="button" data-mix="vocal" data-format="flac" aria-label="播放原唱 FLAC" aria-pressed="false">FLAC</button>
+    <div class="dialog-title"><div><div class="dialog-kicker" id="source-song">BURN BURN</div><h2 id="source-title" data-ja="音源を選択">播放音源</h2></div><button class="icon-btn" id="close-dialog" aria-label="关闭" data-ja-label="閉じる"><i class="icon i-close" aria-hidden="true"></i></button></div>
+    <div class="mix-row" role="group" aria-label="原唱" data-ja-label="ボーカルあり">
+      <strong data-ja="ボーカルあり">原唱</strong>
+      <button type="button" data-mix="vocal" data-format="aac" aria-label="播放原唱 AAC" data-ja-label="ボーカルありを AAC で再生" aria-pressed="true">AAC</button>
+      <button type="button" data-mix="vocal" data-format="flac" aria-label="播放原唱 FLAC" data-ja-label="ボーカルありを FLAC で再生" aria-pressed="false">FLAC</button>
     </div>
-    <div class="mix-row" role="group" aria-label="伴奏">
-      <strong>Off Vocal <small>伴奏</small></strong>
-      <button type="button" data-mix="instrumental" data-format="aac" aria-label="播放伴奏 AAC" aria-pressed="false">AAC</button>
-      <button type="button" data-mix="instrumental" data-format="flac" aria-label="播放伴奏 FLAC" aria-pressed="false">FLAC</button>
+    <div class="mix-row" role="group" aria-label="伴奏" data-ja-label="オフボーカル">
+      <strong>Off Vocal <small data-ja="伴奏">伴奏</small></strong>
+      <button type="button" data-mix="instrumental" data-format="aac" aria-label="播放伴奏 AAC" data-ja-label="オフボーカルを AAC で再生" aria-pressed="false">AAC</button>
+      <button type="button" data-mix="instrumental" data-format="flac" aria-label="播放伴奏 FLAC" data-ja-label="オフボーカルを FLAC で再生" aria-pressed="false">FLAC</button>
     </div>
     <p class="format-note">AAC 256 kbps · FLAC 24-bit / 96 kHz</p>
-    <button class="source-row" type="button" id="use-official"><i class="icon i-play" aria-hidden="true"></i><span><strong>YouTube</strong><small>播放 Straylight 官方音源</small></span><i class="icon i-next-link" aria-hidden="true"></i></button>
-    <a class="source-row" id="apple-link" href="https://music.apple.com/jp/album/1734552092?i=1734552094" target="_blank" rel="noopener"><i class="icon i-music" aria-hidden="true"></i><span><strong>Apple Music</strong><small>打开这首歌曲</small></span><i class="icon i-external" aria-hidden="true"></i></a>
-    <button class="source-row" type="button" id="choose-file"><i class="icon i-folder" aria-hidden="true"></i><span><strong>选择本机音频</strong><small>只在这台设备上播放</small></span><i class="icon i-next-link" aria-hidden="true"></i></button>
+    <button class="source-row" type="button" id="use-official"><i class="icon i-play" aria-hidden="true"></i><span><strong>YouTube</strong><small data-ja="Straylight の公式音源を再生">播放 Straylight 官方音源</small></span><i class="icon i-next-link" aria-hidden="true"></i></button>
+    <a class="source-row" id="apple-link" href="https://music.apple.com/jp/album/1734552092?i=1734552094" target="_blank" rel="noopener"><i class="icon i-music" aria-hidden="true"></i><span><strong>Apple Music</strong><small data-ja="この曲を開く">打开这首歌曲</small></span><i class="icon i-external" aria-hidden="true"></i></a>
+    <button class="source-row" type="button" id="choose-file"><i class="icon i-folder" aria-hidden="true"></i><span><strong data-ja="端末の音声ファイルを選択">选择本机音频</strong><small data-ja="この端末でのみ再生します">只在这台设备上播放</small></span><i class="icon i-next-link" aria-hidden="true"></i></button>
   </dialog>
   <p id="notice" class="notice" role="status" aria-live="polite"></p>
   <input type="file" id="audio-file" accept="audio/*,.flac,.wav,.mp3,.m4a,.aac,.ogg,.opus,.aiff" hidden>

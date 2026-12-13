@@ -16,6 +16,12 @@
   }));
   const audio = byId("audio");
   const seek = byId("seek");
+  const backArt = byId("back-art");
+  const playButtons = [byId("hero-play"), byId("play"), byId("disc-play")];
+  const artButtons = [byId("art-toggle"), byId("cover-toggle")];
+  const languageButtons = document.querySelectorAll(".languages button");
+  const languageKey = "shinycolors.language";
+  const touchOnly = matchMedia("(hover: none)");
   const dialog = byId("source-dialog");
   const mixButtons = Array.from(dialog.querySelectorAll("[data-mix]"));
   const localFiles = new Map();
@@ -35,7 +41,8 @@
   let repeatOne = false;
   let shuffled = false;
   let shuffleBag = [];
-  let backVisible = false;
+  let showBack = false;
+  let backReady = false;
   let player;
   let videoReady = false;
   let readyTimeout;
@@ -44,15 +51,59 @@
   let apiPromise;
   let noticeTimer;
 
+  function preferredLanguage() {
+    try {
+      const saved = localStorage.getItem(languageKey);
+      if (saved === "ja" || saved === "zh-CN") return saved;
+    } catch { /* Storage can be disabled in an embedded browser. */ }
+    return navigator.language.startsWith("ja") ? "ja" : "zh-CN";
+  }
+
+  function localize(zh, ja) {
+    return document.documentElement.lang === "ja" ? ja : zh;
+  }
+
+  // Keep both strings for messages that can stay visible across a language switch.
+  function setText(node, zh, ja) {
+    node.dataset.zh = zh;
+    node.dataset.ja = ja;
+    node.textContent = localize(zh, ja);
+  }
+
+  function setLanguage(language) {
+    document.documentElement.lang = language;
+    languageButtons.forEach((button) => {
+      button.setAttribute("aria-pressed", String(button.lang === language));
+    });
+    document.querySelectorAll("[data-ja]").forEach((node) => {
+      node.dataset.zh ??= node.textContent;
+      node.textContent = localize(node.dataset.zh, node.dataset.ja);
+    });
+    document.querySelectorAll("[data-ja-label]").forEach((node) => {
+      node.dataset.zhLabel ??= node.getAttribute("aria-label");
+      const label = localize(node.dataset.zhLabel, node.dataset.jaLabel);
+      node.setAttribute("aria-label", label);
+      if (node.hasAttribute("title")) node.title = label;
+    });
+    document.querySelectorAll("[data-ja-alt]").forEach((image) => {
+      image.dataset.zhAlt ??= image.alt;
+      image.alt = localize(image.dataset.zhAlt, image.dataset.jaAlt);
+    });
+    updatePlaybackLabels();
+    updateArt();
+    updateMuteLabel();
+    if (videoReady) updateVideoTitle();
+  }
+
   function time(seconds) {
     const n = Math.max(0, Math.floor(Number.isFinite(seconds) ? seconds : 0));
     return Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0");
   }
 
-  function notice(text) {
+  function notice(zh, ja) {
     clearTimeout(noticeTimer);
-    byId("notice").textContent = text;
-    noticeTimer = setTimeout(() => { byId("notice").textContent = ""; }, 4600);
+    setText(byId("notice"), zh, ja);
+    noticeTimer = setTimeout(() => setText(byId("notice"), "", ""), 4600);
   }
 
   function clockAt(value, length = duration) {
@@ -67,21 +118,28 @@
     byId("duration").textContent = time(duration);
   }
 
+  function updatePlaybackLabels() {
+    const play = localize("播放", "再生");
+    const verb = pending ? localize("取消加载", "読み込みをキャンセル") : playing ? localize("暂停", "一時停止") : play;
+    byId("hero-play").lastElementChild.textContent = pending ? localize("连接中", "接続中") : verb;
+    playButtons.forEach((button) => {
+      button.setAttribute("aria-label", verb + " " + tracks[index].title);
+      button.title = verb;
+    });
+    rows.forEach((row, i) => {
+      row.setAttribute("aria-label", (i === index ? verb : play) + " " + tracks[i].title);
+    });
+  }
+
   function transport(isPlaying, isPending = false) {
     playing = isPlaying;
     pending = isPending;
     document.body.classList.toggle("is-playing", playing);
     document.body.classList.toggle("is-loading", pending);
-    const verb = pending ? "取消加载" : playing ? "暂停" : "播放";
     const icon = playing ? "icon i-pause" : "icon i-play";
     byId("play").firstElementChild.className = icon;
     byId("hero-play").firstElementChild.className = icon;
-    byId("hero-play").lastElementChild.textContent = pending ? "连接中" : verb;
-    [byId("hero-play"), byId("play")].forEach((btn) => {
-      btn.setAttribute("aria-label", verb + " " + tracks[index].title);
-      btn.title = verb;
-    });
-    rows[index].setAttribute("aria-label", verb + " " + tracks[index].title);
+    updatePlaybackLabels();
     clearInterval(clock);
     if (playing && mode === "video" && videoReady) {
       clock = setInterval(() => clockAt(player.getCurrentTime(), player.getDuration()), 300);
@@ -108,7 +166,6 @@
       row.classList.toggle("selected", i === index);
       if (i === index) row.setAttribute("aria-current", "true");
       else row.removeAttribute("aria-current");
-      row.setAttribute("aria-label", "播放 " + tracks[i].title);
     });
     byId("now-title").textContent = playingTitle();
     byId("source-song").textContent = track.title;
@@ -124,15 +181,44 @@
     transport(false);
   }
 
-  function updateArtLabel() {
-    byId("art-toggle").lastElementChild.textContent = backVisible ? "查看封面" : "查看封底";
-    byId("art-toggle").setAttribute("aria-pressed", String(backVisible));
+  function preloadBackArt() {
+    if (!backArt.hasAttribute("src")) backArt.src = new URL("reverse.webp", assetDirectory).href;
+  }
+
+  function updateArt() {
+    const visible = showBack && backReady;
+    const waiting = showBack && !backReady;
+    const label = visible ? localize("查看封面", "表を見る") : localize("查看封底", "裏を見る");
+    const action = waiting ? localize("取消加载封底", "裏面の読み込みをキャンセル") : label;
+    byId("sleeve").classList.toggle("is-back", visible);
+    document.querySelector(".sleeve .front").setAttribute("aria-hidden", String(visible));
+    document.querySelector(".sleeve .back").setAttribute("aria-hidden", String(!visible));
+    byId("art-toggle").lastElementChild.textContent = waiting ? localize("加载中…", "読込中…") : label;
+    artButtons.forEach((button) => {
+      button.title = action;
+      button.setAttribute("aria-label", action);
+      button.setAttribute("aria-pressed", String(visible));
+      button.setAttribute("aria-busy", String(waiting));
+    });
+  }
+
+  function toggleArt() {
+    showBack = !showBack;
+    if (showBack && !backReady) {
+      backArt.fetchPriority = "high";
+      preloadBackArt();
+    }
+    updateArt();
+  }
+
+  function updateVideoTitle() {
+    player.getIframe().title = tracks[index].title + " — Straylight " + localize("官方音源", "公式音源");
   }
 
   function showVideo() {
     byId("video-pane").hidden = false;
     byId("library").classList.add("with-video");
-    byId("video-note").textContent = "正在连接官方音源…";
+    setText(byId("video-note"), "正在连接官方音源…", "公式音源に接続中…");
   }
 
   function revealVideo() {
@@ -175,18 +261,18 @@
     stopSession();
     mode = "error";
     showVideo();
-    byId("video-note").textContent = "也可以在 Apple Music 打开这首歌。";
+    setText(byId("video-note"), "也可以在 Apple Music 打开这首歌。", "Apple Music でもこの曲を開けます。");
     const panel = document.createElement("div");
     panel.className = "video-fallback";
     const message = document.createElement("p");
-    message.textContent = "当前网络或地区暂时无法播放此视频。";
+    setText(message, "当前网络或地区暂时无法播放此视频。", "現在のネットワークまたは地域ではこの動画を再生できません。");
     const choose = document.createElement("button");
     choose.type = "button";
-    choose.textContent = "选择其他音源";
+    setText(choose, "选择其他音源", "別の音源を選択");
     choose.addEventListener("click", openSources);
     panel.append(message, choose);
     byId("video-frame").replaceChildren(panel);
-    notice("官方音源暂时不可用，可在「音源」中选择其他方式。");
+    notice("官方音源暂时不可用，可在「音源」中选择其他方式。", "公式音源を再生できません。「音源」から別の音源を選べます。");
   }
 
   function youtubeAPI() {
@@ -232,15 +318,15 @@
             clearTimeout(readyTimeout);
             videoReady = true;
             seek.disabled = false;
-            event.target.getIframe().title = tracks[index].title + " — Straylight 官方音源";
-            event.target.setVolume(level);
-            byId("video-note").textContent = "官方音源 · 可直接点视频播放";
+            updateVideoTitle();
+            if (!touchOnly.matches) event.target.setVolume(level);
+            setText(byId("video-note"), "官方音源 · 可直接点视频播放", "公式音源 · 動画をタップして再生");
             if (wantPlay) {
               event.target.playVideo();
               readyTimeout = setTimeout(() => {
                 if (id !== session || playing) return;
                 transport(false);
-                byId("video-note").textContent = "请点视频内的播放键开始收听";
+                setText(byId("video-note"), "请点视频内的播放键开始收听", "動画内の再生ボタンを押してください");
                 revealVideo();
               }, 4200);
             } else transport(false);
@@ -252,14 +338,14 @@
                 clearTimeout(readyTimeout);
                 wantPlay = true;
                 seek.disabled = false;
-                byId("video-note").textContent = "正在播放 · 官方音源";
+                setText(byId("video-note"), "正在播放 · 官方音源", "再生中 · 公式音源");
                 clockAt(event.target.getCurrentTime(), event.target.getDuration());
                 transport(true);
                 break;
               case YT.PlayerState.PAUSED:
                 clearTimeout(readyTimeout);
                 wantPlay = false;
-                byId("video-note").textContent = "已暂停 · 官方音源";
+                setText(byId("video-note"), "已暂停 · 官方音源", "一時停止中 · 公式音源");
                 transport(false);
                 clockAt(event.target.getCurrentTime(), event.target.getDuration());
                 break;
@@ -272,7 +358,7 @@
             if (id !== session) return;
             wantPlay = false;
             transport(false);
-            byId("video-note").textContent = "请点视频内的播放键开始收听";
+            setText(byId("video-note"), "请点视频内的播放键开始收听", "動画内の再生ボタンを押してください");
             revealVideo();
           },
           onError() { failVideo(id); },
@@ -305,7 +391,8 @@
       if (id !== session || error.name === "AbortError") return;
       wantPlay = false;
       transport(false);
-      notice(error.name === "NotAllowedError" ? "请再点一次播放。" : "这个音频无法解码，可以在「音源」中更换文件。");
+      if (error.name === "NotAllowedError") notice("请再点一次播放。", "もう一度再生ボタンを押してください。");
+      else notice("这个音频无法解码，可以在「音源」中更换文件。", "この音声を再生できません。「音源」から別のファイルを選べます。");
     });
   }
 
@@ -326,9 +413,9 @@
       wantPlay = false;
       seek.disabled = true;
       transport(false);
-      notice("音频暂时无法播放，可以在「音源」中更换文件或使用官方音源。");
+      notice("音频暂时无法播放，可以在「音源」中更换文件或使用官方音源。", "音声を再生できません。「音源」から別のファイルか公式音源を選べます。");
     }, options);
-    audio.volume = level / 100;
+    if (!touchOnly.matches) audio.volume = level / 100;
     audio.src = src;
     mediaKeys();
     tryNativePlay(id);
@@ -403,13 +490,18 @@
     else { start((index - 1 + tracks.length) % tracks.length); if (shuffled) shuffleBag = freshShuffle(); }
   }
 
+  function updateMuteLabel() {
+    const label = level ? localize("静音", "ミュート") : localize("取消静音", "ミュートを解除");
+    byId("mute").setAttribute("aria-label", label);
+    byId("mute").title = label;
+  }
+
   function volume(value) {
     level = Number(value);
     byId("volume").value = String(level);
     byId("volume").style.setProperty("--fill", level + "%");
     byId("mute").firstElementChild.className = "icon " + (level ? "i-volume" : "i-muted");
-    byId("mute").setAttribute("aria-label", level ? "静音" : "取消静音");
-    byId("mute").title = level ? "静音" : "取消静音";
+    updateMuteLabel();
     audio.volume = level / 100;
     if (mode === "video" && videoReady) { player.unMute(); player.setVolume(level); }
   }
@@ -418,8 +510,11 @@
     if (i === index) togglePlay();
     else { start(i); if (shuffled) shuffleBag = freshShuffle(); }
   }));
-  byId("play").addEventListener("click", togglePlay);
-  byId("hero-play").addEventListener("click", togglePlay);
+  languageButtons.forEach((button) => button.addEventListener("click", () => {
+    setLanguage(button.lang);
+    try { localStorage.setItem(languageKey, button.lang); } catch { /* Use the in-page selection. */ }
+  }));
+  playButtons.forEach((button) => button.addEventListener("click", togglePlay));
   byId("previous").addEventListener("click", previousTrack);
   byId("next").addEventListener("click", () => advance(false));
   byId("shuffle").addEventListener("click", (event) => {
@@ -442,15 +537,20 @@
   byId("mute").addEventListener("click", () => {
     if (level) { lastVolume = level; volume(0); } else volume(lastVolume || 80);
   });
-  byId("art-toggle").addEventListener("click", () => {
-    backVisible = !backVisible;
-    const backArt = byId("back-art");
-    if (backVisible && !backArt.src) backArt.src = new URL("reverse.webp", assetDirectory).href;
-    byId("sleeve").classList.toggle("is-back", backVisible);
-    document.querySelector(".sleeve .front").setAttribute("aria-hidden", String(backVisible));
-    document.querySelector(".sleeve .back").setAttribute("aria-hidden", String(!backVisible));
-    updateArtLabel();
+  artButtons.forEach((button) => button.addEventListener("click", toggleArt));
+  backArt.addEventListener("load", async () => {
+    if (backArt.decode) await backArt.decode().catch(() => {});
+    backReady = backArt.naturalWidth > 0;
+    updateArt();
   });
+  backArt.addEventListener("error", () => {
+    backArt.removeAttribute("src");
+    if (!showBack) return;
+    showBack = false;
+    updateArt();
+    notice("封底未能加载，轻点封面重试。", "裏面を読み込めませんでした。ジャケットをタップして再試行してください。");
+  });
+  window.addEventListener("load", preloadBackArt, { once: true });
   byId("close-video").addEventListener("click", () => {
     stopSession();
     clockAt(0, tracks[index].duration);
@@ -495,12 +595,13 @@
     dialog.close();
     start(i);
     if (old) URL.revokeObjectURL(old);
-    notice("正在使用本机音频 · " + file.name);
+    notice("正在使用本机音频 · " + file.name, "端末の音声ファイル · " + file.name);
   });
   document.addEventListener("keydown", (event) => {
     if (event.code !== "Space" || event.repeat || event.altKey || event.ctrlKey || event.metaKey || dialog.open) return;
     if (event.target !== document.body && event.target !== document.documentElement) return;
     event.preventDefault(); togglePlay();
   });
+  setLanguage(preferredLanguage());
   selectTrack(index);
 })();
